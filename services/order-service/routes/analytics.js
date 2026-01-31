@@ -6,144 +6,139 @@ const { getCache, setCache } = require("../utils/cache");
 
 
 // total sales api
-router.get("/total-sales", async (req, res) => {
-    try {
-        const user = JSON.parse(req.headers["x-user"]);
+// router.get("/total-sales", async (req, res) => {
+//     try {
+//         const user = JSON.parse(req.headers["x-user"]);
 
-        let matchStage = {};
+//         let matchStage = {};
 
-        // Analyst logic
-        if (user.role === "ANALYST") {
-            if (req.query.email) {
-                // Analyst + email filter
-                matchStage.userEmail = req.query.email;
-            }
-            // else → Analyst without filter → ALL USERS
-        }
-        // Customer logic
-        else {
-            matchStage.userEmail = user.email;
-        }
+//         // Analyst logic
+//         if (user.role === "ANALYST") {
+//             if (req.query.email) {
+//                 matchStage.userEmail = req.query.email;
+//             }
+//         }
+//         // Customer logic
+//         else {
+//             matchStage.userEmail = user.email;
+//         }
 
-        const result = await Order.aggregate([
-            { $match: matchStage },
-            { $group: { _id: null, totalRevenue: { $sum: "$amount" } } },
-        ]);
+//         const result = await Order.aggregate([
+//             { $match: matchStage },
+//             { $group: { _id: null, totalRevenue: { $sum: "$amount" } } },
+//         ]);
 
-        res.json({
-            totalRevenue: result[0]?.totalRevenue || 0,
-        });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Failed to calculate total sales" });
-    }
-});
+//         res.json({
+//             totalRevenue: result[0]?.totalRevenue || 0,
+//         });
+//     } catch (err) {
+//         console.error(err);
+//         res.status(500).json({ message: "Failed to calculate total sales" });
+//     }
+// });
 
+// // daily sales api
+// router.get("/daily-sales", async (req, res) => {
+//     try {
+//         const user = JSON.parse(req.headers["x-user"]);
 
-// daily sales api
-router.get("/daily-sales", async (req, res) => {
-    try {
-        const user = JSON.parse(req.headers["x-user"]);
+//         let matchStage = {};
 
-        let matchStage = {};
+//         if (user.role === "ANALYST") {
+//             if (req.query.email) {
+//                 matchStage.userEmail = req.query.email;
+//             }
+//         } else {
+//             matchStage.userEmail = user.email;
+//         }
 
-        if (user.role === "ANALYST") {
-            if (req.query.email) {
-                matchStage.userEmail = req.query.email;
-            }
-        } else {
-            matchStage.userEmail = user.email;
-        }
+//         const result = await Order.aggregate([
+//             { $match: matchStage },
+//             {
+//                 $group: {
+//                     _id: {
+//                         $dateToString: {
+//                             format: "%Y-%m-%d",
+//                             date: "$createdAt",
+//                         },
+//                     },
+//                     dailyRevenue: { $sum: "$amount" },
+//                 },
+//             },
+//             { $sort: { _id: 1 } },
+//         ]);
 
-        const result = await Order.aggregate([
-            { $match: matchStage },
-            {
-                $group: {
-                    _id: {
-                        $dateToString: {
-                            format: "%Y-%m-%d",
-                            date: "$createdAt",
-                        },
-                    },
-                    dailyRevenue: { $sum: "$amount" },
-                },
-            },
-            { $sort: { _id: 1 } },
-        ]);
+//         res.json(result);
+//     } catch (err) {
+//         console.error(err);
+//         res.status(500).json({ message: "Failed to get daily sales" });
+//     }
+// });
 
-        res.json(result);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Failed to get daily sales" });
-    }
-});
+// // category sales api
+// router.get("/category-sales", async (req, res) => {
+//     try {
+//         const user = JSON.parse(req.headers["x-user"]);
 
+//         let matchStage = {};
 
-// category sales api
-router.get("/category-sales", async (req, res) => {
-    try {
-        const user = JSON.parse(req.headers["x-user"]);
+//         if (user.role === "ANALYST") {
+//             if (req.query.email) {
+//                 matchStage.userEmail = req.query.email;
+//             }
+//         } else {
+//             matchStage.userEmail = user.email;
+//         }
 
-        let matchStage = {};
+//         const result = await Order.aggregate([
+//             { $match: matchStage },
+//             {
+//                 $group: {
+//                     _id: "$category",
+//                     total: { $sum: "$amount" },
+//                 },
+//             },
+//             { $sort: { total: -1 } },
+//         ]);
 
-        if (user.role === "ANALYST") {
-            if (req.query.email) {
-                matchStage.userEmail = req.query.email;
-            }
-        } else {
-            matchStage.userEmail = user.email;
-        }
+//         res.json(result);
+//     } catch (err) {
+//         console.error(err);
+//         res.status(500).json({ message: "Failed to get category sales" });
+//     }
+// });
 
-        const result = await Order.aggregate([
-            { $match: matchStage },
-            {
-                $group: {
-                    _id: "$category",
-                    total: { $sum: "$amount" },
-                },
-            },
-            { $sort: { total: -1 } },
-        ]);
+// // sales status count api
+// router.get("/sales-status-count", async (req, res) => {
+//     try {
+//         const user = JSON.parse(req.headers["x-user"]);
 
-        res.json(result);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Failed to get category sales" });
-    }
-});
+//         let matchStage = {};
 
+//         if (user.role === "ANALYST") {
+//             if (req.query.email) {
+//                 matchStage.userEmail = req.query.email;
+//             }
+//         } else {
+//             matchStage.userEmail = user.email;
+//         }
 
-// sales status count api
-router.get("/sales-status-count", async (req, res) => {
-    try {
-        const user = JSON.parse(req.headers["x-user"]);
+//         const result = await Order.aggregate([
+//             { $match: matchStage },
+//             {
+//                 $group: {
+//                     _id: "$status",
+//                     count: { $sum: 1 },
+//                 },
+//             },
+//         ]);
 
-        let matchStage = {};
-
-        if (user.role === "ANALYST") {
-            if (req.query.email) {
-                matchStage.userEmail = req.query.email;
-            }
-        } else {
-            matchStage.userEmail = user.email;
-        }
-
-        const result = await Order.aggregate([
-            { $match: matchStage },
-            {
-                $group: {
-                    _id: "$status",
-                    count: { $sum: 1 },
-                },
-            },
-        ]);
-
-        res.json(result);
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Failed to get summary" });
-    }
-});
+//         res.json(result);
+//     } catch (err) {
+//         console.error(err);
+//         res.status(500).json({ message: "Failed to get summary" });
+//     }
+// });
 
 router.get("/summary", async (req, res) => {
     try {
